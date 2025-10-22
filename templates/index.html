@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>استخراج هوشمند متن</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #4A90E2; /* A modern blue */
+            --background-color: #F7F9FC;
+            --text-color: #333;
+            --card-bg-color: #FFFFFF;
+            --border-color: #E0E7F1;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            transition: background-color 0.3s;
+        }
+
+        .container {
+            background: var(--card-bg-color);
+            padding: 2.5rem 3rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(74, 144, 226, 0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid var(--border-color);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-weight: 700;
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            color: #667;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: #f7f9fc;
+        }
+
+        input[type="file"] {
+            display: none; /* Hide the default button */
+        }
+        
+        .custom-file-upload {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-block;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .custom-file-upload:hover {
+            background-color: #357ABD;
+            transform: translateY(-2px);
+        }
+
+        #file-name {
+            margin-top: 1rem;
+            font-weight: 300;
+            color: #555;
+        }
+
+        button[type="submit"] {
+            margin-top: 1.5rem;
+            width: 100%;
+            padding: 14px;
+            background-image: linear-gradient(to right, #4A90E2, #50E3C2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.2);
+        }
+        
+        button[type="submit"]:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.3);
+        }
+
+        /* Loading Spinner */
+        .loader {
+            display: none; /* Hidden by default */
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto 0;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="upload-icon">
+             <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+        </div>
+        <h1>استخراج هوشمند متن</h1>
+        <p>فایل PDF یا تصویر خود را انتخاب کنید تا متن آن با کمک هوش مصنوعی استخراج شود.</p>
+        
+        <form id="upload-form" action="/upload" method="post" enctype="multipart/form-data">
+            <div class="upload-area">
+                <label for="file-upload" class="custom-file-upload">انتخاب فایل</label>
+                <input id="file-upload" name="file" type="file" required>
+                <div id="file-name">هنوز فایلی انتخاب نشده است.</div>
+            </div>
+            
+            <button type="submit">استخراج متن</button>
+        </form>
+
+        <div class="loader" id="loader"></div>
+    </div>
+
+    <script>
+        // JavaScript to show the selected file name
+        const fileUpload = document.getElementById('file-upload');
+        const fileNameDisplay = document.getElementById('file-name');
+        
+        fileUpload.addEventListener('change', () => {
+            if (fileUpload.files.length > 0) {
+                fileNameDisplay.textContent = fileUpload.files[0].name;
+            } else {
+                fileNameDisplay.textContent = 'هنوز فایلی انتخاب نشده است.';
+            }
+        });
+
+        // JavaScript to show the loader when form is submitted
+        const uploadForm = document.getElementById('upload-form');
+        const loader = document.getElementById('loader');
+
+        uploadForm.addEventListener('submit', () => {
+            // Hide the form and show the loader
+            uploadForm.style.display = 'none';
+            loader.style.display = 'block';
+        });
+    </script>
+</body>
+</html>
